@@ -1,0 +1,14 @@
+# 打包上架用的壓縮檔
+*.zip
+*.crx
+*.pem
+
+# 匯出的紀錄可能含有 Webhook 網址
+webhook-sender-logs-*.json
+
+# 系統 / 編輯器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

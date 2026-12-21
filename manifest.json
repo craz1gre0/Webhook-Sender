@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Webhook Sender",
+  "version": "1.5.0",
+  "description": "按快捷鍵將網頁內容傳送到 Webhook",
+  "minimum_chrome_version": "103",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "send-webhook": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U"
+      },
+      "description": "傳送網頁內容到 Webhook"
+    }
+  }
+}

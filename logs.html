@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>Webhook Sender 紀錄</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-size: 13px;
+    padding: 24px;
+  }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 18px; color: #fff; margin-bottom: 16px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .toolbar .spacer { flex: 1; }
+  select, button {
+    padding: 6px 10px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #16213e;
+    color: #e0e0e0;
+    font-size: 13px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: #6c63ff; }
+  button.danger:hover { border-color: #ef4444; color: #ef4444; }
+  label.check { display: flex; align-items: center; gap: 4px; color: #aaa; }
+  .count { color: #888; margin-bottom: 8px; }
+  .empty { color: #888; padding: 40px; text-align: center; }
+
+  .entry {
+    border: 1px solid #2a2a40;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: #16213e;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: 150px 48px 48px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .summary:hover { background: #1c2a4d; }
+  .time { color: #888; font-variant-numeric: tabular-nums; }
+  .badge {
+    text-align: center;
+    border-radius: 4px;
+    padding: 1px 0;
+    font-size: 12px;
+  }
+  .kind { background: #333; color: #ccc; }
+  .r-success { background: #14532d; color: #86efac; }
+  .r-error { background: #7f1d1d; color: #fca5a5; }
+  .r-skipped { background: #713f12; color: #fde68a; }
+  .r-info, .r-pending { background: #1e3a8a; color: #93c5fd; }
+  .msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg .sub { color: #888; margin-left: 8px; }
+  .meta { color: #888; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .details { display: none; border-top: 1px solid #2a2a40; padding: 12px; }
+  .entry.open .details { display: block; }
+  .details h3 { font-size: 12px; color: #aaa; margin: 10px 0 4px; }
+  .details h3:first-child { margin-top: 0; }
+  .steps { list-style: none; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .steps li { padding: 2px 0; }
+  .steps .t { color: #888; display: inline-block; width: 64px; }
+  .steps .d { color: #8b85ff; }
+  pre {
+    background: #0f1629;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 480px;
+    overflow: auto;
+  }
+  .details .actions { margin-top: 10px; display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Webhook Sender 紀錄</h1>
+
+  <div class="toolbar">
+    <select id="kindFilter">
+      <option value="">全部類型</option>
+      <option value="send">傳送</option>
+      <option value="test">測試</option>
+      <option value="settings">設定</option>
+      <option value="permission">權限</option>
+    </select>
+    <select id="resultFilter">
+      <option value="">全部結果</option>
+      <option value="success">成功</option>
+      <option value="error">失敗</option>
+      <option value="skipped">略過</option>
+      <option value="info">資訊</option>
+    </select>
+    <span class="spacer"></span>
+    <label class="check"><input type="checkbox" id="maskToggle" checked> 複製 / 匯出時遮蔽 Webhook 金鑰</label>
+    <button id="exportBtn">匯出 JSON</button>
+    <button id="clearBtn" class="danger">清除紀錄</button>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+</main>
+<script type="module" src="logs.js"></script>
+</body>
+</html>

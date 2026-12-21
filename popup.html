@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 340px;
+    font-family: system-ui, -apple-system, sans-serif;
+    padding: 20px;
+    background: #1a1a2e;
+    color: #e0e0e0;
+  }
+  h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 4px;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #16213e;
+    color: #e0e0e0;
+    font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: #6c63ff;
+  }
+  select:disabled { opacity: 0.5; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+  .row .field { flex: 1; }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn-primary {
+    background: #6c63ff;
+    color: #fff;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #5a52d5; }
+  .btn-secondary {
+    background: #333;
+    color: #ccc;
+  }
+  .btn-secondary:hover { background: #444; }
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .actions .btn-primary { flex: 1; }
+  .hotkey-info {
+    margin-top: 14px;
+    padding: 10px;
+    background: #16213e;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.6;
+  }
+  .hotkey-info kbd {
+    background: #333;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #e0e0e0;
+    font-size: 12px;
+  }
+  .status {
+    margin-top: 10px;
+    font-size: 12px;
+    min-height: 18px;
+    text-align: center;
+  }
+  .status.ok { color: #22c55e; }
+  .status.err { color: #ef4444; }
+  .status.warn { color: #f59e0b; }
+  .hotkey-info a { color: #8b85ff; }
+</style>
+</head>
+<body>
+  <h2>⚡ Webhook Sender</h2>
+
+  <div class="field">
+    <label for="webhookUrl">Webhook URL</label>
+    <input type="text" id="webhookUrl" placeholder="https://hooks.example.com/..." spellcheck="false" autocomplete="off">
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="sendMode">傳送內容</label>
+      <select id="sendMode">
+        <option value="auto">自動 (有選取用選取)</option>
+        <option value="selection">僅選取文字</option>
+        <option value="fullpage">整頁內容</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sendFormat">格式</label>
+      <select id="sendFormat">
+        <option value="text">純文字</option>
+        <option value="html">HTML</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="payloadStyle">Payload 格式</label>
+      <select id="payloadStyle">
+        <option value="auto">自動偵測</option>
+        <option value="generic">通用 JSON</option>
+        <option value="discord">Discord</option>
+        <option value="slack">Slack</option>
+        <option value="googlechat">Google Chat</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="partLength">每段長度（留空用預設）</label>
+      <input type="number" id="partLength" min="200" step="100" placeholder="預設"
+             title="內容超過這個字數就切成下一段送出，不會丟掉內容。留空時：Discord 每段 2000 字、Google Chat 4000 字、Slack 40000 字，通用 JSON 不分段。最小 200 字。">
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="saveBtn">儲存設定</button>
+    <button class="btn btn-secondary" id="testBtn">測試</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="hotkey-info">
+    快捷鍵：<kbd id="shortcut">…</kbd><br>
+    <a href="#" id="shortcutLink">修改快捷鍵</a> · <a href="#" id="logsLink">查看紀錄</a>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
