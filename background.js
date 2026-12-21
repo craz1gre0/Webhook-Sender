@@ -378,29 +378,28 @@ async function waitForHostPermission(target, log) {
 
 // ───────────── 通知 ─────────────
 
-/** 優先用頁面 toast，無法注入時改用工具列圖示 badge。ok: true 成功 / false 失敗 / null 進行中。回傳實際使用的方式 */
+const badgeTimers = new Map();
+
+/** 結果顯示在工具列圖示 badge，滑鼠移到圖示上可看到訊息。ok: true 成功 / false 失敗 / null 進行中。回傳實際使用的方式 */
 async function notify(tabId, message, ok) {
+  clearTimeout(badgeTimers.get(tabId));
+  badgeTimers.delete(tabId);
   try {
-    await chrome.scripting.executeScript({
-      target: { tabId },
-      func: showToast,
-      args: [message, ok],
-    });
-    return "toast";
-  } catch {
-    try {
-      const color = ok === null ? "#3b82f6" : ok ? "#22c55e" : "#ef4444";
-      await chrome.action.setBadgeBackgroundColor({ tabId, color });
-      await chrome.action.setBadgeText({ tabId, text: ok === null ? "…" : ok ? "✓" : "!" });
-      await chrome.action.setTitle({ tabId, title: message });
-      setTimeout(() => {
+    const color = ok === null ? "#3b82f6" : ok ? "#22c55e" : "#ef4444";
+    await chrome.action.setBadgeBackgroundColor({ tabId, color });
+    await chrome.action.setBadgeText({ tabId, text: ok === null ? "…" : ok ? "✓" : "!" });
+    await chrome.action.setTitle({ tabId, title: message });
+    // 進行中的狀態保留到下一次通知；失敗留久一點，方便把滑鼠移過去看原因
+    if (ok !== null) {
+      badgeTimers.set(tabId, setTimeout(() => {
+        badgeTimers.delete(tabId);
         chrome.action.setBadgeText({ tabId, text: "" }).catch(() => {});
         chrome.action.setTitle({ tabId, title: chrome.runtime.getManifest().name }).catch(() => {});
-      }, 4000);
-      return "badge";
-    } catch {
-      return "none（分頁已關閉）";
+      }, ok ? 4000 : 10000));
     }
+    return "badge";
+  } catch {
+    return "none（分頁已關閉）";
   }
 }
 
@@ -436,47 +435,3 @@ function gatherPage(mode, format) {
     selectionLength: selection.length,
   };
 }
-
-function showToast(message, ok) {
-  const ID = "__webhook_sender_toast__";
-  document.getElementById(ID)?.remove();
-
-  // Shadow DOM 隔離網頁 CSS；樣式用 CSSOM 設定，不受頁面 CSP / Trusted Types 限制
-  const host = document.createElement("div");
-  host.id = ID;
-  Object.assign(host.style, {
-    all: "initial",
-    position: "fixed",
-    top: "16px",
-    right: "16px",
-    zIndex: "2147483647",
-    pointerEvents: "none",
-  });
-
-  const box = document.createElement("div");
-  box.textContent = message;
-  Object.assign(box.style, {
-    padding: "10px 18px",
-    borderRadius: "8px",
-    font: "14px/1.4 system-ui, sans-serif",
-    color: "#fff",
-    background: ok === null ? "#3b82f6" : ok ? "#22c55e" : "#ef4444",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-    maxWidth: "360px",
-    wordBreak: "break-word",
-    opacity: "0",
-    transition: "opacity 0.25s ease",
-  });
-
-  host.attachShadow({ mode: "closed" }).appendChild(box);
-  (document.body ?? document.documentElement).appendChild(host);
-
-  void box.offsetWidth; // 強制 reflow，讓淡入動畫生效
-  box.style.opacity = "1";
-
-  setTimeout(() => {
-    box.style.opacity = "0";
-    setTimeout(() => host.remove(), 300);
-  }, ok === false ? 4000 : 2500);
-}
-
